@@ -1,20 +1,22 @@
-Contenido de deployment-configuration.md fragmento 1 de 2
+
 # Configuración de despliegue EC3 F3 A12
+
 ## Frontend
-- Repositorio: URL_FRONTEND
+- Repositorio: https://github.com/Mcuzz/task-manager-frontend
 - Rama: main
-- Servicio: NOMBRE
-- URL: https://FRONTEND.onrender.com
+- Servicio: task-manager-frontend-natalia
+- URL: https://task-manager-frontend-natalia.onrender.com
 - Build: pnpm verify
 - Publicación: dist
-- VITE_API_URL: https://BACKEND.onrender.com/api
+- VITE_API_URL: https://task-api-natalia.onrender.com/api
 - Rewrite: /* hacia /index.html
+
 ## Backend relacionado
-- Repositorio: URL_BACKEND
-- URL: https://BACKEND.onrender.com
-- CORS_ORIGIN: https://FRONTEND.onrender.com
+- Repositorio: https://github.com/Mcuzz/task-manager-backend.git
+- URL: https://task-api-natalia.onrender.com
+- CORS_ORIGIN: https://task-manager-frontend-natalia.onrender.com
 - Salud: /health
 - Salud de Atlas: /health/database
 - Documentación: /api-docs
 
-No copies MONGODB_URI JWT_SECRET tokens o contraseñas.
+No copies MONGODB_URI, JWT_SECRET, tokens o contraseñas.

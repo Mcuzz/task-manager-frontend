@@ -1,3 +1,4 @@
+
 import {
     afterEach,
     beforeEach,
@@ -6,18 +7,28 @@ import {
     it,
     vi,
 } from 'vitest';
+
+vi.hoisted(() => {
+    vi.stubEnv('VITE_API_URL', '/api');
+});
+
 import {
     httpRequest,
     setUnauthorizedHandler,
 } from '../services/http.service';
+
 const fetchMock = vi.fn<typeof fetch>();
+
 describe('http.service', () => {
     beforeEach(() => {
+        fetchMock.mockReset();
         vi.stubGlobal('fetch', fetchMock);
     });
+
     afterEach(() => {
         vi.unstubAllGlobals();
     });
+
     it('envía Accept y Bearer', async () => {
         fetchMock.mockResolvedValue(
             new Response(
@@ -30,21 +41,28 @@ describe('http.service', () => {
                 },
             ),
         );
+
         await httpRequest('/tasks', {}, 'token-demo');
+
         const [url, init] = fetchMock.mock.calls[0];
         const headers = new Headers(init?.headers);
+
         expect(url).toBe('/api/tasks');
+
         expect(headers.get('Accept')).toBe(
             'application/json',
         );
+
         expect(headers.get('Authorization')).toBe(
             'Bearer token-demo',
         );
     });
+
     it('acepta 204 sin JSON', async () => {
         fetchMock.mockResolvedValue(
             new Response(null, { status: 204 }),
         );
+
         await expect(
             httpRequest<void>(
                 '/tasks/task-01',
@@ -53,11 +71,14 @@ describe('http.service', () => {
             ),
         ).resolves.toBeUndefined();
     });
+
     it('notifica 401 autenticado', async () => {
         const onUnauthorized = vi.fn();
+
         const unsubscribe = setUnauthorizedHandler(
             onUnauthorized,
         );
+
         fetchMock.mockResolvedValue(
             new Response(
                 JSON.stringify({
@@ -74,13 +95,18 @@ describe('http.service', () => {
                 },
             ),
         );
-        await expect(
-            httpRequest('/tasks', {}, 'token-demo'),
-        ).rejects.toMatchObject({
-            status: 401,
-            code: 'TOKEN_INVALID',
-        });
-        expect(onUnauthorized).toHaveBeenCalledOnce();
-        unsubscribe();
+
+        try {
+            await expect(
+                httpRequest('/tasks', {}, 'token-demo'),
+            ).rejects.toMatchObject({
+                status: 401,
+                code: 'TOKEN_INVALID',
+            });
+
+            expect(onUnauthorized).toHaveBeenCalledOnce();
+        } finally {
+            unsubscribe();
+        }
     });
 });
